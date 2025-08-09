@@ -5,10 +5,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 import { apiRequest } from "@/lib/queryClient";
 import { Message, AIResponse } from "@shared/schema";
+import AssetFilterPanel from "@/components/asset-filter-panel";
 import { 
   Menu, 
   Plus, 
@@ -44,6 +46,8 @@ export default function ChatInterface({
 }: ChatInterfaceProps) {
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [filteredAssets, setFilteredAssets] = useState<any[]>([]);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
@@ -206,42 +210,227 @@ export default function ChatInterface({
                 </Card>
               )}
 
-              {/* Essential Assets */}
-              {metadata?.assets && metadata.assets.length > 0 && (
-                <Card className="bg-emerald-50 border-emerald-200">
-                  <CardContent className="p-5">
-                    <h4 className="font-semibold text-slate-900 mb-4 flex items-center">
-                      <Download className="text-emerald-600 w-4 h-4 mr-2" />
-                      Recommended Assets
-                    </h4>
-                    <div className="grid md:grid-cols-2 gap-4">
-                      {metadata.assets.map((asset, index) => (
-                        <Card key={index} className="bg-white border-emerald-200">
-                          <CardContent className="p-4">
-                            <div className="flex items-center justify-between mb-2">
-                              <h5 className="font-medium text-slate-900">{asset.name}</h5>
-                              <Badge 
-                                variant={asset.price.toLowerCase().includes('free') ? 'secondary' : 'outline'}
-                                className={asset.price.toLowerCase().includes('free') ? 'bg-green-100 text-green-700' : ''}
-                              >
-                                {asset.price}
-                              </Badge>
+              {/* Assets and Code Section */}
+              {((metadata?.assets && metadata.assets.length > 0) || (metadata?.codeExamples && metadata.codeExamples.length > 0)) && (
+                <Card className="bg-slate-50 border-slate-200">
+                  <CardContent className="p-0">
+                    <Tabs defaultValue="assets" className="w-full">
+                      <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="assets" className="flex items-center space-x-2">
+                          <Download className="w-4 h-4" />
+                          <span>Assets & Budget</span>
+                        </TabsTrigger>
+                        <TabsTrigger value="code" className="flex items-center space-x-2">
+                          <Code className="w-4 h-4" />
+                          <span>Complete Code</span>
+                        </TabsTrigger>
+                      </TabsList>
+
+                      <TabsContent value="assets" className="p-5 space-y-4">
+                        {metadata?.assets && metadata.assets.length > 0 && (
+                          <>
+                            <div className="flex items-center justify-between mb-4">
+                              <h4 className="font-semibold text-slate-900 flex items-center">
+                                <Download className="text-emerald-600 w-4 h-4 mr-2" />
+                                Project Assets
+                                <Badge variant="outline" className="ml-2">
+                                  {filteredAssets.length > 0 ? filteredAssets.length : metadata.assets.length} items
+                                </Badge>
+                              </h4>
+                              <AssetFilterPanel
+                                assets={metadata.assets}
+                                onFilteredAssetsChange={setFilteredAssets}
+                                isOpen={isFilterOpen}
+                                onToggle={() => setIsFilterOpen(!isFilterOpen)}
+                              />
                             </div>
-                            <p className="text-sm text-slate-600 mb-3">{asset.description}</p>
-                            <Button
-                              variant="link"
-                              size="sm"
-                              className="h-auto p-0 text-emerald-600 hover:text-emerald-700"
-                              onClick={() => window.open(asset.url, '_blank')}
-                              data-testid={`link-asset-${index}`}
-                            >
-                              <ExternalLink className="w-3 h-3 mr-1" />
-                              Unity Asset Store
-                            </Button>
-                          </CardContent>
-                        </Card>
-                      ))}
-                    </div>
+
+                            <div className="grid gap-4">
+                              {(filteredAssets.length > 0 ? filteredAssets : metadata.assets).map((asset, index) => (
+                                <Card key={index} className="bg-white border-slate-200">
+                                  <CardContent className="p-4">
+                                    <div className="flex items-start justify-between mb-2">
+                                      <div className="flex items-center space-x-2">
+                                        <h5 className="font-medium text-slate-900">{asset.name}</h5>
+                                        {asset.essential && (
+                                          <Badge variant="destructive" className="text-xs">Essential</Badge>
+                                        )}
+                                      </div>
+                                      <Badge 
+                                        variant={asset.priceValue === 0 ? 'secondary' : 'outline'}
+                                        className={asset.priceValue === 0 ? 'bg-green-100 text-green-700' : ''}
+                                      >
+                                        {asset.price}
+                                      </Badge>
+                                    </div>
+                                    <p className="text-sm text-slate-600 mb-3">{asset.description}</p>
+                                    <div className="flex items-center justify-between">
+                                      <Badge variant="outline" className="text-xs capitalize">
+                                        {asset.category}
+                                      </Badge>
+                                      <div className="flex space-x-2">
+                                        <Button
+                                          variant="link"
+                                          size="sm"
+                                          className="h-auto p-0 text-emerald-600 hover:text-emerald-700"
+                                          onClick={() => window.open(asset.url, '_blank')}
+                                          data-testid={`link-asset-${index}`}
+                                        >
+                                          <ExternalLink className="w-3 h-3 mr-1" />
+                                          Asset Store
+                                        </Button>
+                                        {asset.alternatives && asset.alternatives.length > 0 && (
+                                          <Button
+                                            variant="link"
+                                            size="sm"
+                                            className="h-auto p-0 text-blue-600 hover:text-blue-700"
+                                            data-testid={`button-alternatives-${index}`}
+                                          >
+                                            {asset.alternatives.length} alternatives
+                                          </Button>
+                                        )}
+                                      </div>
+                                    </div>
+                                    
+                                    {/* Alternatives */}
+                                    {asset.alternatives && asset.alternatives.length > 0 && (
+                                      <div className="mt-3 pt-3 border-t border-slate-200">
+                                        <p className="text-xs font-medium text-slate-700 mb-2">Budget Alternatives:</p>
+                                        <div className="grid grid-cols-1 gap-2">
+                                          {asset.alternatives.map((alt, altIndex) => (
+                                            <div key={altIndex} className="flex items-center justify-between text-xs bg-slate-50 p-2 rounded">
+                                              <span className="text-slate-800">{alt.name}</span>
+                                              <div className="flex items-center space-x-2">
+                                                <Badge 
+                                                  variant={alt.priceValue === 0 ? 'secondary' : 'outline'}
+                                                  className={`text-xs ${alt.priceValue === 0 ? 'bg-green-100 text-green-700' : ''}`}
+                                                >
+                                                  {alt.price}
+                                                </Badge>
+                                                <Button
+                                                  variant="link"
+                                                  size="sm"
+                                                  className="h-auto p-0 text-blue-600"
+                                                  onClick={() => window.open(alt.url, '_blank')}
+                                                >
+                                                  <ExternalLink className="w-3 h-3" />
+                                                </Button>
+                                              </div>
+                                            </div>
+                                          ))}
+                                        </div>
+                                      </div>
+                                    )}
+                                  </CardContent>
+                                </Card>
+                              ))}
+                            </div>
+
+                            {/* Budget Summary */}
+                            <Card className="bg-blue-50 border-blue-200">
+                              <CardContent className="p-4">
+                                <h5 className="font-medium text-blue-900 mb-2">Budget Summary</h5>
+                                <div className="space-y-1 text-sm">
+                                  <div className="flex justify-between">
+                                    <span>Essential Assets:</span>
+                                    <span className="font-medium">
+                                      ${metadata.assets.filter(a => a.essential).reduce((sum, a) => sum + a.priceValue, 0).toFixed(2)}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between">
+                                    <span>Total Project Cost:</span>
+                                    <span className="font-medium">
+                                      ${metadata.assets.reduce((sum, a) => sum + a.priceValue, 0).toFixed(2)}
+                                    </span>
+                                  </div>
+                                  <div className="flex justify-between">
+                                    <span>Free Alternatives Available:</span>
+                                    <span className="font-medium text-green-700">
+                                      {metadata.assets.filter(a => a.alternatives?.some(alt => alt.priceValue === 0)).length} assets
+                                    </span>
+                                  </div>
+                                </div>
+                              </CardContent>
+                            </Card>
+                          </>
+                        )}
+                      </TabsContent>
+
+                      <TabsContent value="code" className="p-5 space-y-4">
+                        {metadata?.codeExamples && metadata.codeExamples.length > 0 ? (
+                          <div className="space-y-4">
+                            <h4 className="font-semibold text-slate-900 flex items-center mb-4">
+                              <Code className="text-purple-600 w-4 h-4 mr-2" />
+                              Complete Code Files
+                              <Badge variant="outline" className="ml-2">
+                                {metadata.codeExamples.length} files
+                              </Badge>
+                            </h4>
+                            
+                            {metadata.codeExamples.map((codeEx, index) => (
+                              <Card key={index} className="bg-slate-900 border-slate-700">
+                                <CardContent className="p-5">
+                                  <div className="flex items-center justify-between mb-4">
+                                    <div>
+                                      <h5 className="font-semibold text-white flex items-center">
+                                        <Code className="text-purple-400 w-4 h-4 mr-2" />
+                                        {codeEx.fileName}
+                                      </h5>
+                                      <p className="text-sm text-slate-300 mt-1">{codeEx.description}</p>
+                                      <Badge variant="outline" className="mt-2 text-xs border-slate-600 text-slate-400">
+                                        {codeEx.category}
+                                      </Badge>
+                                    </div>
+                                    <Button
+                                      variant="secondary"
+                                      size="sm"
+                                      className="bg-slate-700 hover:bg-slate-600 text-white"
+                                      onClick={() => handleCopyCode(codeEx.code)}
+                                      data-testid={`button-copy-code-${index}`}
+                                    >
+                                      <Copy className="w-3 h-3 mr-1" />
+                                      Copy
+                                    </Button>
+                                  </div>
+                                  <pre className="text-sm text-slate-300 overflow-x-auto bg-slate-800 p-4 rounded border border-slate-600">
+                                    <code>{codeEx.code}</code>
+                                  </pre>
+                                </CardContent>
+                              </Card>
+                            ))}
+                          </div>
+                        ) : metadata?.codeExample ? (
+                          <Card className="bg-slate-900 border-slate-700">
+                            <CardContent className="p-5">
+                              <div className="flex items-center justify-between mb-4">
+                                <h4 className="font-semibold text-white flex items-center">
+                                  <Code className="text-purple-400 w-4 h-4 mr-2" />
+                                  {metadata.codeExample.title}
+                                </h4>
+                                <Button
+                                  variant="secondary"
+                                  size="sm"
+                                  className="bg-slate-700 hover:bg-slate-600 text-white"
+                                  onClick={() => handleCopyCode(metadata.codeExample!.code)}
+                                  data-testid="button-copy-main-code"
+                                >
+                                  <Copy className="w-3 h-3 mr-1" />
+                                  Copy
+                                </Button>
+                              </div>
+                              <pre className="text-sm text-slate-300 overflow-x-auto">
+                                <code>{metadata.codeExample.code}</code>
+                              </pre>
+                            </CardContent>
+                          </Card>
+                        ) : (
+                          <div className="text-center text-slate-500 py-8">
+                            <Code className="w-12 h-12 mx-auto mb-4 text-slate-400" />
+                            <p>No code examples available for this response.</p>
+                          </div>
+                        )}
+                      </TabsContent>
+                    </Tabs>
                   </CardContent>
                 </Card>
               )}

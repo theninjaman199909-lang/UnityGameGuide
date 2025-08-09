@@ -76,8 +76,24 @@ export type AIResponse = {
     name: string;
     description: string;
     price: string;
+    priceValue: number; // Numeric value for filtering
     url: string;
     category: string;
+    essential: boolean; // Whether this asset is required or optional
+    alternatives?: Array<{
+      name: string;
+      price: string;
+      priceValue: number;
+      url: string;
+    }>;
+  }>;
+  codeExamples?: Array<{
+    language: string;
+    title: string;
+    description: string;
+    code: string;
+    fileName: string;
+    category: 'core' | 'gameplay' | 'ui' | 'utilities' | 'optimization';
   }>;
   codeExample?: {
     language: string;

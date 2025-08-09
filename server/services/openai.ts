@@ -33,12 +33,21 @@ Always format your response as JSON with this structure:
 {
   "content": "Main response text with markdown formatting",
   "roadmap": [{"step": 1, "title": "Step Title", "description": "Step description", "completed": false}],
-  "assets": [{"name": "Asset Name", "description": "Asset description", "price": "Free/Paid", "url": "unity-asset-store-link", "category": "sprites/audio/tools"}],
-  "codeExample": {"language": "csharp", "title": "Script Title", "code": "Unity C# code"},
+  "assets": [{"name": "Asset Name", "description": "Asset description", "price": "Free/$19.99", "priceValue": 19.99, "url": "unity-asset-store-link", "category": "sprites/audio/tools", "essential": true, "alternatives": [{"name": "Alternative", "price": "Free", "priceValue": 0, "url": "link"}]}],
+  "codeExample": {"language": "csharp", "title": "Main Script", "code": "Unity C# code"},
+  "codeExamples": [{"language": "csharp", "title": "Script Name", "description": "What this script does", "code": "Complete Unity C# code", "fileName": "ScriptName.cs", "category": "core"}],
   "skillLevel": "beginner",
   "worldType": "open-world/limited/linear/sandbox",
   "scope": "small/medium/large/massive"
 }
+
+IMPORTANT: 
+- Provide ALL necessary code files for the project (PlayerController, GameManager, UI scripts, etc.)
+- Include complete, production-ready C# scripts with proper error handling
+- For assets, always include priceValue as a number (0 for free, actual price for paid)
+- Mark essential vs optional assets clearly
+- Provide budget-friendly alternatives when possible
+- Include diverse asset categories: sprites, audio, fonts, tools, plugins
 
 Focus on practical, production-ready advice. Include real Unity Asset Store recommendations when relevant.`;
 
@@ -65,6 +74,7 @@ export async function getUnityAdvice(userMessage: string, conversationHistory: A
       roadmap: result.roadmap || [],
       assets: result.assets || [],
       codeExample: result.codeExample || null,
+      codeExamples: result.codeExamples || [],
       skillLevel: result.skillLevel || 'beginner',
       worldType: result.worldType,
       scope: result.scope,
@@ -81,17 +91,24 @@ export async function generateGameProject(gameType: string, userPrompt: string, 
     const scopeContext = scope ? `targeted as a ${scope} scope project` : '';
     const prompt = `Create a comprehensive game development plan for a ${gameType} game ${worldContext} ${scopeContext}. User request: "${userPrompt}"
 
-    Provide a detailed roadmap with at least 6-8 steps, relevant assets, and starter code. Consider the world type and scope in your recommendations. Format as JSON with additional fields:
+    Provide a comprehensive development plan including:
+    - Detailed roadmap with 6-8 steps
+    - Complete asset list with accurate pricing (check Unity Asset Store prices)
+    - ALL essential code files needed for the project
+    - Budget considerations and free alternatives
+    
+    Format as JSON with these fields:
     {
-      "content": "Detailed explanation and guidance",
+      "content": "Comprehensive development guide with total cost breakdown",
       "projectTitle": "Game Project Title",
       "projectDescription": "Brief project description",
       "roadmap": [...],
-      "assets": [...],
+      "assets": [...], 
       "codeExample": {...},
+      "codeExamples": [...],
       "skillLevel": "...",
-      "worldType": "open-world/limited/linear/sandbox",
-      "scope": "small/medium/large/massive"
+      "worldType": "...",
+      "scope": "..."
     }`;
 
     const response = await openai.chat.completions.create({
@@ -114,6 +131,7 @@ export async function generateGameProject(gameType: string, userPrompt: string, 
       roadmap: result.roadmap || [],
       assets: result.assets || [],
       codeExample: result.codeExample || null,
+      codeExamples: result.codeExamples || [],
       skillLevel: result.skillLevel || 'beginner',
       worldType: result.worldType || worldType,
       scope: result.scope || scope,
