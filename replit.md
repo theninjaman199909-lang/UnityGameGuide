@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a Unity-focused AI assistant application designed to provide game developers with personalized guidance, project roadmaps, and asset recommendations. The system helps developers of all skill levels build Unity games through interactive conversations, structured learning paths, and curated resource suggestions.
+This is a comprehensive Unity AI assistant application that provides game developers with complete development guidance, including detailed code examples, asset recommendations with pricing, and budget management tools. The system helps developers build Unity games through interactive conversations, structured learning paths, comprehensive code libraries, and price-aware asset recommendations with filtering capabilities.
 
 ## User Preferences
 
@@ -68,16 +68,20 @@ Currently implements a session-based approach:
 The core AI functionality is powered by OpenAI's GPT-4 model:
 
 - **Model**: GPT-4o for optimal performance and latest capabilities
-- **Response Format**: Structured JSON responses for consistent data handling
+- **Response Format**: Structured JSON responses with comprehensive code examples and asset data
 - **Context Management**: Conversation history tracking for coherent multi-turn conversations
-- **Specialized Prompts**: Unity-specific system prompts for relevant game development advice
+- **Specialized Prompts**: Unity-specific system prompts with world type and scope considerations
+- **Code Generation**: Complete production-ready C# scripts for all game systems
+- **Asset Intelligence**: Detailed asset recommendations with accurate pricing and alternatives
 
 #### Unity Asset Store Integration
 
-The system provides curated asset recommendations:
-- **Asset Metadata**: Structured asset information including pricing and categories
-- **Recommendation Engine**: Context-aware suggestions based on project type and skill level
-- **Direct Links**: Integration with Unity Asset Store for seamless discovery
+The system provides comprehensive asset management and budget planning:
+- **Detailed Asset Data**: Complete asset information including pricing, categories, alternatives, and essentiality
+- **Advanced Filtering**: Price range controls, category filters, free-only and essential-only options
+- **Budget Management**: Real-time cost calculations with essential vs total project costs
+- **Alternative Recommendations**: Budget-friendly alternatives for expensive assets
+- **Direct Store Integration**: Seamless Unity Asset Store links for all recommended assets
 
 ### Development and Build System
 
