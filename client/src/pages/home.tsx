@@ -20,7 +20,8 @@ export default function Home() {
     },
     onSuccess: (newConversation) => {
       queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
-      setCurrentConversationId(newConversation.id);
+      setCurrentConversationId(newConversation.conversation.id);
+      window.location.hash = `conversation-${newConversation.conversation.id}`;
       setIsMobileMenuOpen(false);
     },
     onError: () => {
@@ -58,8 +59,10 @@ export default function Home() {
   });
 
   const handleNewConversation = () => {
-    const title = "New Unity Conversation";
-    createConversationMutation.mutate(title);
+    // Clear current conversation to start fresh
+    setCurrentConversationId(undefined);
+    window.location.hash = '';
+    setIsMobileMenuOpen(false);
   };
 
   const handleQuickStart = () => {
@@ -90,12 +93,31 @@ export default function Home() {
 
   const handleConversationSelect = (id: string) => {
     setCurrentConversationId(id);
+    window.location.hash = `conversation-${id}`;
     setIsMobileMenuOpen(false);
   };
 
   const handleMobileMenuToggle = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
   };
+
+  // Handle conversation navigation via URL hash
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash.slice(1);
+      if (hash.startsWith('conversation-')) {
+        const id = hash.replace('conversation-', '');
+        setCurrentConversationId(id);
+      } else if (hash === '') {
+        setCurrentConversationId(undefined);
+      }
+    };
+
+    handleHashChange();
+    window.addEventListener('hashchange', handleHashChange);
+    
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
 
   // Close mobile menu when clicking outside
   useEffect(() => {

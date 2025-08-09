@@ -79,9 +79,37 @@ export default function ChatInterface({
   });
 
   const handleSendMessage = async () => {
-    if (!inputValue.trim() || isLoading || !currentConversationId) return;
+    if (!inputValue.trim() || isLoading) return;
     
     setIsLoading(true);
+    
+    // If no conversation is active, create a new one first
+    if (!currentConversationId) {
+      // Generate a conversation title from the first few words of the message
+      const title = inputValue.trim().split(' ').slice(0, 6).join(' ') + (inputValue.split(' ').length > 6 ? '...' : '');
+      
+      try {
+        const response = await apiRequest("POST", "/api/conversations", { title });
+        const newConversation = await response.json();
+        
+        // Update the current conversation and then send the message
+        window.location.hash = `conversation-${newConversation.conversation.id}`;
+        
+        // Wait a moment for the UI to update, then send the message using the mutation
+        setTimeout(() => {
+          sendMessageMutation.mutate(inputValue.trim());
+        }, 100);
+        
+        setIsLoading(false);
+        return;
+      } catch (error) {
+        console.error("Failed to create conversation:", error);
+        setIsLoading(false);
+        return;
+      }
+    }
+    
+    // Send message to existing conversation
     sendMessageMutation.mutate(inputValue.trim());
   };
 
@@ -297,7 +325,7 @@ export default function ChatInterface({
                                       <div className="mt-3 pt-3 border-t border-slate-200">
                                         <p className="text-xs font-medium text-slate-700 mb-2">Budget Alternatives:</p>
                                         <div className="grid grid-cols-1 gap-2">
-                                          {asset.alternatives.map((alt, altIndex) => (
+                                          {asset.alternatives.map((alt: any, altIndex: number) => (
                                             <div key={altIndex} className="flex items-center justify-between text-xs bg-slate-50 p-2 rounded">
                                               <span className="text-slate-800">{alt.name}</span>
                                               <div className="flex items-center space-x-2">
